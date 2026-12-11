@@ -29,7 +29,7 @@ The in-progress observation is also kept in the browser's local storage, so an a
 
 All content lives in plain arrays at the top of `js/main.js`:
 
-- **`TA_ROSTER`** — one row per discussion section (`section`, `days`, `time`, `room`, `ta`). From the [PHYS 211 course page](https://physics.illinois.edu/academics/courses/phys211) (discussion "D__" sections only). **Check this at the start of every semester** — TA assignments change.
+- **`TA_ROSTER`** — one row per discussion section (`section`, `days`, `time`, `room`). From the [PHYS 211 course page](https://physics.illinois.edu/academics/courses/phys211) (discussion "D__" sections only). TA names are deliberately **not** stored in the tool; the observer can optionally type initials or a code on the setup screen. Check the section times each semester.
 - **`CHECKLIST`** — categories and statements, in display order. The page and the CSV both rebuild from it.
 
 Don't change the checklist while an observation is in progress on someone's device: saved checkmarks are stored by position in the list.
