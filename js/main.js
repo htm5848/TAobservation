@@ -1037,12 +1037,12 @@ function buildCSV(s) {
   lines.push("=== GOAL SETTING (mentor and TA) ===");
   lines.push(["Item", "Response"].map(csvField).join(","));
   const second = s.obsNumber === "Second";
-  lines.push(["Goal for the future", s.goalNext || ""].map(csvField).join(","));
   lines.push(["Observation", s.obsNumber ? `${s.obsNumber} observation` : ""].map(csvField).join(","));
   lines.push(["Goal from first observation", second ? s.goalPrev || "" : ""].map(csvField).join(","));
   lines.push(["Goal from first observation: set on", second && s.goalPrevFrom ? s.goalPrevFrom.date : ""].map(csvField).join(","));
   lines.push(["Was it met?", second ? s.goalPrevStatus || "" : ""].map(csvField).join(","));
   lines.push(["How well it was met", second ? s.goalProgress || "" : ""].map(csvField).join(","));
+  lines.push(["Goal for the future", s.goalNext || ""].map(csvField).join(","));
   return lines.join("\n");
 }
 
@@ -1107,6 +1107,7 @@ function tryResume() {
 /* ── Init ───────────────────────────────────────────────────────────────── */
 populateSectionDropdown();
 bindComments();
+["change", "input"].forEach(ev => $("obs-number").addEventListener(ev, e => setObsNumber(e.target.value)));
 let resizeTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);

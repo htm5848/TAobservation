@@ -254,6 +254,7 @@ h1, h2, h3, p { margin: 0; }
 .goal-section .notes-textarea { background: var(--white); }
 .goal-saved { font-size: 12px; color: var(--blue); background: var(--white); border: 1px dashed var(--blue-md); border-radius: var(--radius-sm); padding: 6px 10px; margin-bottom: 8px; }
 .goal-select { max-width: 320px; background: var(--white); }
+.goal-check { border-left: 3px solid var(--blue-md); padding-left: 12px; }
 .goal-status { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .goal-chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid var(--sand-3); background: var(--white); font: 600 13px var(--sans); color: var(--ink-2); cursor: pointer; }
 .goal-chip.on.met { background: var(--green-lt); border-color: var(--green); color: var(--green); }
