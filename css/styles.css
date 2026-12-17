@@ -246,6 +246,19 @@ h1, h2, h3, p { margin: 0; }
 .comment-block.best .comment-label { color: var(--green); }
 .comment-block.improve .comment-label { color: var(--orange); }
 .comment-block .notes-textarea { min-height: 150px; }
+.comment-block .notes-textarea.short { min-height: 76px; }
+.goal-section { background: var(--blue-lt); border: 1.5px solid var(--blue-md); border-radius: var(--radius); padding: 16px 16px 2px; margin-bottom: 18px; }
+.goal-title { font-size: 16px; font-weight: 700; color: var(--blue); margin-bottom: 12px; }
+.goal-title span { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); margin-top: 2px; }
+.goal-section .comment-label { color: var(--blue); }
+.goal-section .notes-textarea { background: var(--white); }
+.goal-saved { font-size: 12px; color: var(--blue); background: var(--white); border: 1px dashed var(--blue-md); border-radius: var(--radius-sm); padding: 6px 10px; margin-bottom: 8px; }
+.goal-status { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.goal-chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid var(--sand-3); background: var(--white); font: 600 13px var(--sans); color: var(--ink-2); cursor: pointer; }
+.goal-chip.on.met { background: var(--green-lt); border-color: var(--green); color: var(--green); }
+.goal-chip.on.partly { background: #FFF6DB; border-color: #B7791F; color: #8A5A00; }
+.goal-chip.on.notyet { background: var(--orange-lt); border-color: var(--orange); color: var(--orange); }
+.goal-chip.on.none { background: var(--sand-2); border-color: var(--ink-3); color: var(--ink); }
 .page-nav { display: flex; gap: 12px; margin-top: 8px; }
 .page-nav button { flex: 1; margin-top: 0; }
 

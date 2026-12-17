@@ -84,6 +84,7 @@ const CHECKLIST = [
 
 const STORAGE_KEY = "phys211obs_session_v1";
 const LAST_NETID_KEY = "phys211obs_last_netid";
+const GOAL_KEY = section => "phys211obs_goal_" + section;   // last agreed goal per section, on this device
 
 let currentNetID = "";
 let obsSession = null;   // the active/observed session object
@@ -234,6 +235,11 @@ function startObservation() {
     bestComments: "",
     improveComments: "",
     overallComments: "",
+    goalPrev: "",                   // last observation's goal (pre-filled from this device if saved)
+    goalPrevStatus: "",             // Met | Partly met | Not yet | No previous goal
+    goalProgress: "",
+    goalNext: "",                   // goal agreed for the next observation
+    goalPrevFrom: null,             // { date, netid } of the observation the saved goal came from
     accumMs: 0,
     segmentStart: Date.now(),
     timerRunning: true,
@@ -248,6 +254,11 @@ function startObservation() {
   $("obs-comment-best").value = "";
   $("obs-comment-improve").value = "";
   $("obs-overall-comments").value = "";
+  try {
+    const saved = JSON.parse(localStorage.getItem(GOAL_KEY(section)) || "null");
+    if (saved && saved.goal) { obsSession.goalPrev = saved.goal; obsSession.goalPrevFrom = { date: saved.date, netid: saved.netid }; }
+  } catch (e) { /* ignore */ }
+  fillGoalFields();
 
   showScreen("screen-observe");
   renderChecklist();
@@ -599,13 +610,52 @@ function updateChecklistProgress() {
 function bindComments() {
   [["obs-comment-best", "bestComments"],
    ["obs-comment-improve", "improveComments"],
-   ["obs-overall-comments", "overallComments"]].forEach(([id, key]) => {
+   ["obs-overall-comments", "overallComments"],
+   ["obs-goal-prev", "goalPrev"],
+   ["obs-goal-progress", "goalProgress"],
+   ["obs-goal-next", "goalNext"]].forEach(([id, key]) => {
     const el = $(id);
     if (!el) return;
     el.addEventListener("input", () => {
       if (obsSession) { obsSession[key] = el.value; autosave(); }
     });
   });
+}
+
+/* ── Goal setting (page 2) ─────────────────────────────────────────────────
+   Mentor and TA check the goal from the previous observation and agree on
+   one for next time. The new goal is also remembered on this device for the
+   section, so the next observation of that section starts with it filled in
+   under "last time's goal". */
+function fillGoalFields() {
+  $("obs-goal-prev").value = obsSession.goalPrev || "";
+  $("obs-goal-progress").value = obsSession.goalProgress || "";
+  $("obs-goal-next").value = obsSession.goalNext || "";
+  const note = $("goal-saved-note"), from = obsSession.goalPrevFrom;
+  note.classList.toggle("hidden", !from);
+  if (from) note.textContent = `Filled in from the ${formatDateNice(from.date)} observation of ${obsSession.section} on this device. Edit it if it's not right.`;
+  renderGoalStatus();
+}
+
+function renderGoalStatus() {
+  document.querySelectorAll("#goal-status .goal-chip").forEach(b => {
+    const on = !!obsSession && obsSession.goalPrevStatus === b.dataset.v;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", String(on));
+  });
+}
+
+function setGoalStatus(v) {
+  if (!obsSession) return;
+  obsSession.goalPrevStatus = obsSession.goalPrevStatus === v ? "" : v;   // tap again to clear
+  renderGoalStatus();
+  autosave();
+}
+
+function rememberGoal(s) {
+  const goal = (s.goalNext || "").trim();
+  if (!goal) return;
+  try { localStorage.setItem(GOAL_KEY(s.section), JSON.stringify({ goal, date: s.date, netid: s.netid })); } catch (e) { /* ignore */ }
 }
 
 /* ── Position-map image (PNG) ─────────────────────────────────────────────
@@ -851,6 +901,7 @@ function missingComments() {
   const missing = [];
   if (!(obsSession.bestComments || "").trim()) missing.push("What went best");
   if (!(obsSession.improveComments || "").trim()) missing.push("What needs improvement");
+  if (!(obsSession.goalNext || "").trim()) missing.push("Goal for next observation");
   return missing;
 }
 
@@ -858,7 +909,7 @@ function endObservation() {
   if (!obsSession) return;
   const missing = missingComments();
   if (missing.length) {
-    $("comments-modal-missing").textContent = `Still empty: ${missing.join(" and ")}.`;
+    $("comments-modal-missing").textContent = `Still empty: ${missing.length > 1 ? missing.slice(0, -1).join(", ") + " and " + missing[missing.length - 1] : missing[0]}.`;
     $("comments-modal").classList.remove("hidden");
     return;
   }
@@ -869,7 +920,7 @@ function endObservation() {
 function goToComments() {
   $("comments-modal").classList.add("hidden");
   showObsPage("comments");
-  const empty = ["obs-comment-best", "obs-comment-improve"].map($).find(el => !el.value.trim());
+  const empty = ["obs-comment-best", "obs-comment-improve", "obs-goal-next"].map($).find(el => !el.value.trim());
   if (empty) empty.focus();
 }
 
@@ -890,6 +941,7 @@ function finishObservation() {
   obsSession.totalSeconds = currentElapsedSeconds();
   obsSession.active = false;
   obsSession.endedAt = new Date().toISOString();
+  rememberGoal(obsSession);
 
   lastCSV = buildCSV(obsSession);
   lastFilename = buildFilename(obsSession);
@@ -970,6 +1022,14 @@ function buildCSV(s) {
   lines.push(["What went best", s.bestComments || ""].map(csvField).join(","));
   lines.push(["What needs improvement", s.improveComments || ""].map(csvField).join(","));
   lines.push(["Additional comments", s.overallComments || ""].map(csvField).join(","));
+  lines.push("");
+  lines.push("=== GOAL SETTING (mentor and TA) ===");
+  lines.push(["Item", "Response"].map(csvField).join(","));
+  lines.push(["Last time's goal", s.goalPrev || ""].map(csvField).join(","));
+  lines.push(["Last time's goal: from observation on", s.goalPrevFrom ? s.goalPrevFrom.date : ""].map(csvField).join(","));
+  lines.push(["Was it met?", s.goalPrevStatus || ""].map(csvField).join(","));
+  lines.push(["How it went", s.goalProgress || ""].map(csvField).join(","));
+  lines.push(["Goal for next observation", s.goalNext || ""].map(csvField).join(","));
   return lines.join("\n");
 }
 
@@ -1019,6 +1079,7 @@ function tryResume() {
   $("obs-comment-best").value = obsSession.bestComments || "";
   $("obs-comment-improve").value = obsSession.improveComments || "";
   $("obs-overall-comments").value = obsSession.overallComments || "";
+  fillGoalFields();
 
   showScreen("screen-observe");
   renderChecklist();

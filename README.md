@@ -11,10 +11,13 @@ An iPad-friendly classroom-observation tool for PHYS 211 mentor TAs at UIUC.
 3. During the discussion:
    - **Map (left):** tap a table, anywhere in its area, the podium, or the front of the room each time the TA moves. Each tap is timestamped. Drag the podium to match the room; add or remove tables with − / +.
    - **Checklist (right):** tap a statement when you see it; tap **Note** to add a comment.
-   - **Comments tab:** what went best, what needs improvement, and anything else.
+   - **Comments tab:** what went best, what needs improvement, **goal setting**, and anything else.
+     Goal setting is done together by mentor and TA: check last time's goal (Met / Partly met / Not yet / No previous goal,
+     plus how it went) and agree on one goal for the next observation. The new goal is remembered on this device for the
+     section, so the next observation of that section starts with it filled in as "last time's goal".
 4. Tap **End & Export**. If the comments are empty you'll be reminded (you can still export and add them to the CSV later).
 5. Files you get:
-   - **CSV** — session info, total time, the checklist (checked / comment), the timestamped TA position log, and the comments.
+   - **CSV** — session info, total time, the checklist (checked / comment), the timestamped TA position log, the comments, and goal setting.
    - **PNG** — the room map with every TA position: dot size = time spent there, color = order (red → purple).
 
    On iPad the CSV downloads automatically; tap **Download position map (PNG)** on the last screen to save the map. Both go to the Files app → Downloads.

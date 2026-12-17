@@ -174,6 +174,28 @@
         <textarea id="obs-comment-improve" class="notes-textarea" placeholder="e.g. Spent most of the time on the left side of the room…"></textarea>
       </div>
 
+      <div class="goal-section">
+        <div class="goal-title">Goal setting<span>Talk this through together: mentor and TA.</span></div>
+
+        <div class="comment-block goal-check">
+          <label class="comment-label" for="obs-goal-prev">1. Check last time's goal<span>The goal you agreed on at the previous observation. Did the TA reach it?</span></label>
+          <div class="goal-saved hidden" id="goal-saved-note"></div>
+          <textarea id="obs-goal-prev" class="notes-textarea short" placeholder="e.g. Visit every table at least twice before the end of class"></textarea>
+          <div class="goal-status" id="goal-status" role="radiogroup" aria-label="Was last time's goal met?">
+            <button type="button" class="goal-chip met" data-v="Met" onclick="setGoalStatus('Met')">✓ Met</button>
+            <button type="button" class="goal-chip partly" data-v="Partly met" onclick="setGoalStatus('Partly met')">◐ Partly met</button>
+            <button type="button" class="goal-chip notyet" data-v="Not yet" onclick="setGoalStatus('Not yet')">○ Not yet</button>
+            <button type="button" class="goal-chip none" data-v="No previous goal" onclick="setGoalStatus('No previous goal')">No previous goal</button>
+          </div>
+          <textarea id="obs-goal-progress" class="notes-textarea short" placeholder="How did it go? What did you see that shows progress? (optional)"></textarea>
+        </div>
+
+        <div class="comment-block goal-next">
+          <label class="comment-label" for="obs-goal-next">2. Goal for next observation<span>Agree on one specific goal together. It will be checked at the next observation.</span></label>
+          <textarea id="obs-goal-next" class="notes-textarea short" placeholder="e.g. Ask each group a 'why' question before giving hints"></textarea>
+        </div>
+      </div>
+
       <div class="comment-block">
         <label class="comment-label" for="obs-overall-comments">Additional comments <span>Optional — anything else about the session.</span></label>
         <textarea id="obs-overall-comments" class="notes-textarea" placeholder="Anything the checklist and prompts above didn't capture…"></textarea>
@@ -192,9 +214,9 @@
 <div class="modal-overlay hidden" id="comments-modal">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="comments-modal-title">
     <h3 id="comments-modal-title">Add your comments before exporting?</h3>
-    <p>The <strong>Comments</strong> page (what went best, what needs improvement) is easy to forget, and it's the most useful part of the observation for the TA.</p>
+    <p>The <strong>Comments</strong> page (what went best, what needs improvement, and the goal for next time) is easy to forget, and it's the most useful part of the observation for the TA.</p>
     <p class="modal-missing" id="comments-modal-missing"></p>
-    <div class="modal-note">Short on time? You can export now and add comments later — open the CSV and fill in the <strong>QUALITATIVE COMMENTS</strong> section at the bottom.</div>
+    <div class="modal-note">Short on time? You can export now and add comments later — open the CSV and fill in the <strong>QUALITATIVE COMMENTS</strong> and <strong>GOAL SETTING</strong> sections at the bottom.</div>
     <div class="modal-actions">
       <button class="btn-secondary big" onclick="exportWithoutComments()">Export without comments</button>
       <button class="btn-primary big" onclick="goToComments()">Go to Comments</button>
@@ -219,7 +241,7 @@
     <button class="btn-secondary big" onclick="newObservation()">Start another observation</button>
 
     <div class="auth-footer">
-      CSV includes checklist responses, qualitative comments, the table-position log, and total observation time. The PNG plots every logged position on the room map — dot size shows how long the TA stood there, dot color shows the order (red → purple). Save them to your Files app or email them to the research coordinator.
+      CSV includes checklist responses, qualitative comments, goal setting (last time's goal and the goal for next time), the table-position log, and total observation time. The PNG plots every logged position on the room map — dot size shows how long the TA stood there, dot color shows the order (red → purple). Save them to your Files app or email them to the research coordinator.
     </div>
   </div>
 </div>
