@@ -236,7 +236,8 @@ function startObservation() {
     improveComments: "",
     overallComments: "",
     goalPrev: "",                   // last observation's goal (pre-filled from this device if saved)
-    goalPrevStatus: "",             // Met | Partly met | Not yet | No previous goal
+    obsNumber: "",                  // "First" | "Second" observation of this TA
+    goalPrevStatus: "",             // Met | Partly met | Not yet (second observation only)
     goalProgress: "",
     goalNext: "",                   // goal agreed for the next observation
     goalPrevFrom: null,             // { date, netid } of the observation the saved goal came from
@@ -634,7 +635,17 @@ function fillGoalFields() {
   const note = $("goal-saved-note"), from = obsSession.goalPrevFrom;
   note.classList.toggle("hidden", !from);
   if (from) note.textContent = `Filled in from the ${formatDateNice(from.date)} observation of ${obsSession.section} on this device. Edit it if it's not right.`;
+  $("obs-number").value = obsSession.obsNumber || "";
+  $("goal-check").classList.toggle("hidden", obsSession.obsNumber !== "Second");
   renderGoalStatus();
+}
+
+/* First or second observation: only the second checks the earlier goal. */
+function setObsNumber(v) {
+  if (!obsSession) return;
+  obsSession.obsNumber = v;
+  $("goal-check").classList.toggle("hidden", v !== "Second");
+  autosave();
 }
 
 function renderGoalStatus() {
@@ -901,7 +912,7 @@ function missingComments() {
   const missing = [];
   if (!(obsSession.bestComments || "").trim()) missing.push("What went best");
   if (!(obsSession.improveComments || "").trim()) missing.push("What needs improvement");
-  if (!(obsSession.goalNext || "").trim()) missing.push("Goal for next observation");
+  if (!(obsSession.goalNext || "").trim()) missing.push("Goal for the future");
   return missing;
 }
 
@@ -1025,11 +1036,13 @@ function buildCSV(s) {
   lines.push("");
   lines.push("=== GOAL SETTING (mentor and TA) ===");
   lines.push(["Item", "Response"].map(csvField).join(","));
-  lines.push(["Last time's goal", s.goalPrev || ""].map(csvField).join(","));
-  lines.push(["Last time's goal: from observation on", s.goalPrevFrom ? s.goalPrevFrom.date : ""].map(csvField).join(","));
-  lines.push(["Was it met?", s.goalPrevStatus || ""].map(csvField).join(","));
-  lines.push(["How it went", s.goalProgress || ""].map(csvField).join(","));
-  lines.push(["Goal for next observation", s.goalNext || ""].map(csvField).join(","));
+  const second = s.obsNumber === "Second";
+  lines.push(["Goal for the future", s.goalNext || ""].map(csvField).join(","));
+  lines.push(["Observation", s.obsNumber ? `${s.obsNumber} observation` : ""].map(csvField).join(","));
+  lines.push(["Goal from first observation", second ? s.goalPrev || "" : ""].map(csvField).join(","));
+  lines.push(["Goal from first observation: set on", second && s.goalPrevFrom ? s.goalPrevFrom.date : ""].map(csvField).join(","));
+  lines.push(["Was it met?", second ? s.goalPrevStatus || "" : ""].map(csvField).join(","));
+  lines.push(["How well it was met", second ? s.goalProgress || "" : ""].map(csvField).join(","));
   return lines.join("\n");
 }
 
